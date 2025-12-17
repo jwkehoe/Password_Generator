@@ -2,3 +2,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 Data/words.txt
+build/
+build_nuitka/
+dist/
+pasgen.spec
+pasgen-nuitka.dist/

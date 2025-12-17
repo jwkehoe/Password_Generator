@@ -2,7 +2,7 @@
 # =============================================================================
 # File:        pasgen.py
 # Author:      John Kehoe & Kate Stewart
-# Version:     1.3.0
+# Version:     1.3.2
 # Created:     2025-12-16
 #
 # Purpose:
@@ -22,6 +22,9 @@
 # =============================================================================
 # Copyright (c) 2025 Exotic Problems LLC
 # License: GPL-2.0-only (https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
+# Change log:
+#   1.3.2:
+#     - Dropped the PyInstaller bundle and helper binary (it was too slow) so only the supported Nuitka workflow remains.
 """pasgen — six-option password generator with curated textual pools.
 
 Generated passwords are intended to be stored hashed (SHA-256) with
@@ -51,7 +54,20 @@ import secrets
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Sequence
 
-DATA_DIR = Path("Data")
+
+import sys
+from pathlib import Path
+
+def resolve_data_dir() -> Path:
+    """
+    Resolve the Data/ directory for both source and bundled execution.
+    """
+    if getattr(sys, "frozen", False):
+        # PyInstaller / Nuitka onefile extraction dir
+        return Path(sys._MEIPASS) / "Data"
+    return Path(__file__).resolve().parent / "Data"
+
+DATA_DIR = resolve_data_dir()
 STANDARD_FILES = {
     "noun": "standard_nouns.json",
     "verb": "standard_verbs.json",
@@ -296,7 +312,16 @@ def main() -> None:
         action="store_true",
         help="Replace standard noun/verb/adj/adv pools with Data/words.txt (>=7 letters).",
     )
+    parser.add_argument(
+        "--print-data-dir",
+        action="store_true",
+        help="Print the resolved Data directory and exit.",
+    )
     args = parser.parse_args()
+
+    if args.print_data_dir:
+        print(f"Data directory: {DATA_DIR}")
+        return
 
     pools = build_pools(min_length=MIN_LENGTH_STANDARD, use_words_txt=args.use_words_txt)
     rng = resolve_rng(args.seed)

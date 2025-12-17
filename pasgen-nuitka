@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# Run the Nuitka standalone bundle from its root directory.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+"$SCRIPT_DIR/pasgen-nuitka.dist/pasgen.bin" "$@"

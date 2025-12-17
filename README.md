@@ -65,6 +65,16 @@ Each invocation prints the preset descriptions, the active preset, and the reque
 - To change patterns or add more presets, edit `pasgen.py`’s generators and update the option descriptions instead of introducing a general-purpose entropy calculator.
 - Generated passwords are intended to be stored as SHA-256 digests (4096 iterations); entropy estimates already include that work factor (~12 bits).
 
+## Packaging
+
+The PyInstaller distribution was removed because its first-response latency exceeded the desired threshold; only the Nuitka standalone bundle remains actively supported.
+
+```bash
+python3 -m nuitka --standalone --output-dir=build_nuitka --include-data-dir=Data=Data pasgen.py
+```
+
+Nuitka compiles `pasgen.py` to C and links in the standard library, producing a standalone directory (`pasgen-nuitka.dist/`) that bundles the `Data/` contents plus any required shared libraries. A lightweight wrapper at `pasgen-nuitka` is provided so you can run `./pasgen-nuitka` instead of digging inside the dist folder, and you can still inspect `pasgen-nuitka.dist/pasgen.bin` directly. Limitations: the build relies on clang/`scons`, produces a directory rather than a single file, and is only tested here on macOS 11+ (arm64); rebuild the dist whenever dependencies or `pasgen.py` change.
+
 ## License
 
 `pasgen.py` and the accompanying files are Copyright (c) 2025 Exotic Problems LLC and distributed under the GNU General Public License version 2 only. The full license text is in `LICENSE`.
